@@ -12,13 +12,18 @@ const Login = () => {
   const handleLogin = (e) => {
     e.preventDefault();
 
-    // Find the user in the users.json file
-    const user = usersData.users.find(
+    // Get users from localStorage or use default users.json
+    const savedUsers = localStorage.getItem('users');
+    const users = savedUsers ? JSON.parse(savedUsers) : usersData.users;
+
+    // Find the user in the users array
+    const user = users.find(
       (user) => user.email === email && user.password === password
     );
 
-    // If the user is found, navigate to the "/home" route
+    // If the user is found, save to session and navigate to "/home"
     if (user) {
+      localStorage.setItem('currentUser', email);
       setEmail("");
       setPassword("");
       setError("");

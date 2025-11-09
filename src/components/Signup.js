@@ -19,29 +19,31 @@ const Signup = () => {
     event.preventDefault();
 
     try {
-      // Fetch the existing user data
-      const userData = usersData;
+      // Get existing users from localStorage or use default from users.json
+      const savedUsers = localStorage.getItem('users');
+      const users = savedUsers ? JSON.parse(savedUsers) : usersData.users;
 
       // Check if the email already exists
-      const existingUser = userData.users.find((user) => user.email === email);
+      const existingUser = users.find((user) => user.email === email);
       if (existingUser) {
         alert("Email already registered. Please try another email.");
         return;
       }
 
       // Add the new user to the existing data
-      userData.users.push({ email, password });
+      users.push({ email, password });
 
-      // Save the updated user data
-      // Since the file is in the same directory, we don't need to use a URL
-      // You can directly update the file using the usersData object
-      // Make sure you have a way to save the updated usersData back to the file
-      console.log("Updated user data:", userData);
+      // Save the updated user data to localStorage
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('currentUser', email);
+
+      console.log("User registered successfully:", email);
 
       // Navigate the user to the "/home" route
       navigate("/home");
     } catch (error) {
       console.error("Error signing up:", error);
+      alert("An error occurred during signup. Please try again.");
     }
   };
   return (

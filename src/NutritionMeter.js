@@ -8,11 +8,27 @@ faTrashAlt,
 faUtensils, 
 faPlus, 
 faMinus, 
-faTimes, 
+faTimes,
+faSignOutAlt,
 } from "@fortawesome/free-solid-svg-icons"; 
-
+import { useNavigate } from "react-router-dom"; 
 
 const NutritionMeter = () => { 
+const navigate = useNavigate();
+
+// Check if user is logged in
+useEffect(() => {
+	const currentUser = localStorage.getItem('currentUser');
+	if (!currentUser) {
+		navigate('/');
+	}
+}, [navigate]);
+
+const handleLogout = () => {
+	localStorage.removeItem('currentUser');
+	navigate('/');
+};
+
 const defaultItemsDisplayed = [ 
 	{ 
 	id: 1, 
@@ -52,7 +68,21 @@ const defaultItemsDisplayed = [
 	}, 
 ]; 
 
-const [nutritionItems, setNutritionItems] = useState(defaultItemsDisplayed); 
+// Load nutrition items from localStorage or use defaults
+const getInitialItems = () => {
+	const savedItems = localStorage.getItem('nutritionItems');
+	if (savedItems) {
+		try {
+			return JSON.parse(savedItems);
+		} catch (error) {
+			console.error('Error parsing saved items:', error);
+			return defaultItemsDisplayed;
+		}
+	}
+	return defaultItemsDisplayed;
+};
+
+const [nutritionItems, setNutritionItems] = useState(getInitialItems); 
 const [newItem, setNewItem] = useState({ 
 	name: "", 
 	calories: "", 
@@ -65,6 +95,11 @@ const [editItem, setEditItem] = useState(null);
 const [totalCalories, setTotalCalories] = useState(0); 
 const [showWarning, setShowWarning] = useState(false); 
 const [inputError, setInputError] = useState(false); 
+
+// Save nutrition items to localStorage whenever they change
+useEffect(() => {
+	localStorage.setItem('nutritionItems', JSON.stringify(nutritionItems));
+}, [nutritionItems]);
 
 useEffect(() => { 
 	const calculateTotalCalories = nutritionItems.reduce( 
@@ -181,12 +216,24 @@ const totalFat = () => {
 return ( 
 	<div className="bg-green-200 min-h-screen"> 
 	<div className="container mx-auto p-4"> 
-		<h1 className="text-3xl text-center mb-4"> 
-		Debanshu Priyadarshan Prusty 22BCE2181 
-		</h1> 
-        <h1 className="text-3xl font-semibold text-center mb-4"> 
-        Nutrition Meter 
-		</h1>
+		<div className="flex justify-between items-center mb-4">
+			<div className="flex-1">
+				<h1 className="text-3xl text-center"> 
+					Debanshu Priyadarshan Prusty 22BCE2181 
+				</h1> 
+				<h1 className="text-3xl font-semibold text-center"> 
+					Nutrition Meter 
+				</h1>
+			</div>
+			<button 
+				className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 
+				font-semibold focus:outline-none text-sm"
+				onClick={handleLogout}
+			>
+				<FontAwesomeIcon icon={faSignOutAlt} className="mr-2" />
+				Logout
+			</button>
+		</div>
 		{showWarning && ( 
 		<div className="bg-red-500 text-white p-2 rounded-md text-center mb-4"> 
 			<FontAwesomeIcon icon={faTimes} className="mr-2" /> 
